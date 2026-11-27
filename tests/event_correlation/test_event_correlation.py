@@ -498,3 +498,44 @@ def test_correlate_events_separates_parent_child_outside_window():
 
 
     
+
+def test_correlate_events_groups_transitive():
+
+
+
+
+    
+    event_a = make_event(
+        "event-a",
+        "2026-09-20T10:00:00+00:00",
+        1000,
+    )
+
+    event_b = make_event(
+        "event-b",
+        "2026-09-20T10:00:50+00:00",
+        2000,
+    )
+
+    event_c = make_event(
+        "event-c",
+        "2026-09-20T10:01:40+00:00",
+        3000,
+    )
+
+    # A is the parent of B.
+    event_b["process"]["ppid"] = 1000
+
+    # B is the parent of C.
+    event_c["process"]["ppid"] = 2000
+
+    incidents = correlate_events(
+        [event_a, event_b, event_c]
+    )
+
+    assert len(incidents) == 1
+    assert incidents[0]["event_ids"] == [
+        "event-a",
+        "event-b",
+        "event-c",
+    ]
